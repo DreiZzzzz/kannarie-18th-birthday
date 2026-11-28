@@ -20,6 +20,30 @@
   setText("signature-name", data.celebrantName);
   byId("attire-gallery").hidden = !data.dressCode.showAttireExamples;
 
+  const backgroundMusic = byId("background-music");
+  const musicToggle = byId("music-toggle");
+  const updateMusicControl = () => {
+    const playing = !backgroundMusic.paused;
+    musicToggle.classList.toggle("playing", playing);
+    musicToggle.setAttribute("aria-pressed", String(playing));
+    musicToggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+  };
+  const playMusic = () => backgroundMusic.play().then(updateMusicControl).catch(() => {});
+
+  musicToggle.addEventListener("click", () => {
+    if (backgroundMusic.paused) playMusic();
+    else {
+      backgroundMusic.pause();
+      updateMusicControl();
+    }
+  });
+  backgroundMusic.addEventListener("play", updateMusicControl);
+  backgroundMusic.addEventListener("pause", updateMusicControl);
+  playMusic();
+  document.addEventListener("pointerdown", (event) => {
+    if (!musicToggle.contains(event.target)) playMusic();
+  }, { once: true });
+
   const params = new URLSearchParams(window.location.search);
   const guest = (params.get("guest") || "").trim();
   const pathSeatMatch = window.location.pathname.match(/\/(\d+)\/?$/);
