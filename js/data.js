@@ -11,7 +11,7 @@ const invitationData = {
   mapUrl:
     "https://www.google.com/maps/search/?api=1&query=La%20Conquera%20Events%20Place%2C%20Apalit%2C%20Pampanga",
   defaultSeats: 2,
-  defaultReservation: "WE HAVE RESERVED [2] SEATS FOR YOU.",
+  defaultReservation: "WE HAVE RESERVED 2 SEATS FOR YOU.",
   dressCode: {
     heading: "Dress Code",
     color: "Formal Black",

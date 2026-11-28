@@ -3,7 +3,9 @@
 
   const data = invitationData;
   const byId = (id) => document.getElementById(id);
-  const setText = (id, value) => { byId(id).textContent = value; };
+  const setText = (id, value) => {
+    byId(id).textContent = value;
+  };
 
   setText("invite-line", data.invitationLine);
   setText("celebrant-name", data.celebrantName);
@@ -26,9 +28,16 @@
     const playing = !backgroundMusic.paused;
     musicToggle.classList.toggle("playing", playing);
     musicToggle.setAttribute("aria-pressed", String(playing));
-    musicToggle.setAttribute("aria-label", playing ? "Pause background music" : "Play background music");
+    musicToggle.setAttribute(
+      "aria-label",
+      playing ? "Pause background music" : "Play background music",
+    );
   };
-  const playMusic = () => backgroundMusic.play().then(updateMusicControl).catch(() => {});
+  const playMusic = () =>
+    backgroundMusic
+      .play()
+      .then(updateMusicControl)
+      .catch(() => {});
 
   musicToggle.addEventListener("click", () => {
     if (backgroundMusic.paused) playMusic();
@@ -40,23 +49,35 @@
   backgroundMusic.addEventListener("play", updateMusicControl);
   backgroundMusic.addEventListener("pause", updateMusicControl);
   playMusic();
-  document.addEventListener("pointerdown", (event) => {
-    if (!musicToggle.contains(event.target)) playMusic();
-  }, { once: true });
+  document.addEventListener(
+    "pointerdown",
+    (event) => {
+      if (!musicToggle.contains(event.target)) playMusic();
+    },
+    { once: true },
+  );
 
   const params = new URLSearchParams(window.location.search);
   const guest = (params.get("guest") || "").trim();
   const pathSeatMatch = window.location.pathname.match(/\/(\d+)\/?$/);
   const pathSeats = pathSeatMatch ? Number.parseInt(pathSeatMatch[1], 10) : NaN;
-  const requestedSeats = params.has("seats") ? Number.parseInt(params.get("seats"), 10) : pathSeats;
-  const hasRequestedSeats = Number.isFinite(requestedSeats) && requestedSeats > 0;
-  const seats = hasRequestedSeats ? Math.min(requestedSeats, 20) : data.defaultSeats;
-  const seatWord = seats === 1 ? "seat" : "seats";
-  setText("reservation", guest
-    ? `Dear ${guest}, we have reserved ${seats} ${seatWord} for you.`
-    : hasRequestedSeats
-      ? `We have reserved ${seats} ${seatWord} for you.`
-      : data.defaultReservation);
+  const requestedSeats = params.has("seats")
+    ? Number.parseInt(params.get("seats"), 10)
+    : pathSeats;
+  const hasRequestedSeats =
+    Number.isFinite(requestedSeats) && requestedSeats > 0;
+  const seats = hasRequestedSeats
+    ? Math.min(requestedSeats, 20)
+    : data.defaultSeats;
+  const seatWord = seats === 1 ? "SEAT" : "SEATS";
+  setText(
+    "reservation",
+    guest
+      ? `Dear ${guest}, we have reserved ${seats} ${seatWord} for you.`
+      : hasRequestedSeats
+        ? `WE HAVE RESERVED ${seats} ${seatWord} FOR YOU.`
+        : data.defaultReservation,
+  );
 
   const fillList = (id, names) => {
     const fragment = document.createDocumentFragment();
@@ -90,7 +111,8 @@
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         const direction = event.key === "ArrowRight" ? 1 : -1;
-        const next = buttons[(index + direction + buttons.length) % buttons.length];
+        const next =
+          buttons[(index + direction + buttons.length) % buttons.length];
         activate(next);
         next.focus();
       });
@@ -104,26 +126,40 @@
     const hour = 3600000;
     const minute = 60000;
     setText("days", Math.floor(remaining / day));
-    setText("hours", String(Math.floor((remaining % day) / hour)).padStart(2, "0"));
-    setText("minutes", String(Math.floor((remaining % hour) / minute)).padStart(2, "0"));
-    setText("seconds", String(Math.floor((remaining % minute) / 1000)).padStart(2, "0"));
+    setText(
+      "hours",
+      String(Math.floor((remaining % day) / hour)).padStart(2, "0"),
+    );
+    setText(
+      "minutes",
+      String(Math.floor((remaining % hour) / minute)).padStart(2, "0"),
+    );
+    setText(
+      "seconds",
+      String(Math.floor((remaining % minute) / 1000)).padStart(2, "0"),
+    );
   };
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
   const dots = [...document.querySelectorAll(".dot")];
   const sections = [...document.querySelectorAll(".page")];
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const page = Number(entry.target.dataset.page);
-      dots.forEach((dot, index) => {
-        dot.classList.toggle("active", index === page);
-        if (index === page) dot.setAttribute("aria-current", "page");
-        else dot.removeAttribute("aria-current");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const page = Number(entry.target.dataset.page);
+        dots.forEach((dot, index) => {
+          dot.classList.toggle("active", index === page);
+          if (index === page) dot.setAttribute("aria-current", "page");
+          else dot.removeAttribute("aria-current");
+        });
+        entry.target
+          .querySelectorAll(".reveal")
+          .forEach((element) => element.classList.add("visible"));
       });
-      entry.target.querySelectorAll(".reveal").forEach((element) => element.classList.add("visible"));
-    });
-  }, { root: document.querySelector(".pages"), threshold: 0.55 });
+    },
+    { root: document.querySelector(".pages"), threshold: 0.55 },
+  );
   sections.forEach((section) => observer.observe(section));
 })();
