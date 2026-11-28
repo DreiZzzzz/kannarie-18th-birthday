@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kannarie's 18th Birthday</title>
+  </head>
+  <body>
+    <script>
+      if (/\/\d+\/?$/.test(window.location.pathname)) {
+        fetch("./")
+          .then((response) => response.text())
+          .then((html) => {
+            document.open();
+            document.write(html);
+            document.close();
+          });
+      } else {
+        window.location.replace("./");
+      }
+    </script>
+  </body>
+</html>

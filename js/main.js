@@ -22,12 +22,17 @@
 
   const params = new URLSearchParams(window.location.search);
   const guest = (params.get("guest") || "").trim();
-  const requestedSeats = Number.parseInt(params.get("seats"), 10);
-  const seats = Number.isFinite(requestedSeats) && requestedSeats > 0 ? Math.min(requestedSeats, 20) : data.defaultSeats;
+  const pathSeatMatch = window.location.pathname.match(/\/(\d+)\/?$/);
+  const pathSeats = pathSeatMatch ? Number.parseInt(pathSeatMatch[1], 10) : NaN;
+  const requestedSeats = params.has("seats") ? Number.parseInt(params.get("seats"), 10) : pathSeats;
+  const hasRequestedSeats = Number.isFinite(requestedSeats) && requestedSeats > 0;
+  const seats = hasRequestedSeats ? Math.min(requestedSeats, 20) : data.defaultSeats;
   const seatWord = seats === 1 ? "seat" : "seats";
   setText("reservation", guest
     ? `Dear ${guest}, we have reserved ${seats} ${seatWord} for you.`
-    : data.defaultReservation);
+    : hasRequestedSeats
+      ? `We have reserved ${seats} ${seatWord} for you.`
+      : data.defaultReservation);
 
   const fillList = (id, names) => {
     const fragment = document.createDocumentFragment();
