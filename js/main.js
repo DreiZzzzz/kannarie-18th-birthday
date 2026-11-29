@@ -59,6 +59,10 @@
 
   const params = new URLSearchParams(window.location.search);
   const guest = (params.get("guest") || "").trim();
+  const versionMatch = window.location.pathname.match(
+    /\/(v1|v2)(?:\/\d+)?\/?$/i,
+  );
+  const pageVersion = versionMatch ? versionMatch[1].toLowerCase() : "v1";
   const pathSeatMatch = window.location.pathname.match(/\/(\d+)\/?$/);
   const pathSeats = pathSeatMatch ? Number.parseInt(pathSeatMatch[1], 10) : NaN;
   const requestedSeats = params.has("seats")
@@ -78,6 +82,30 @@
         ? `WE HAVE RESERVED ${seats} ${seatWord} FOR YOU.`
         : data.defaultReservation,
   );
+
+  if (pageVersion === "v2") {
+    const skippedPageIds = new Set(["roses-candles", "bills-shots"]);
+    document.querySelectorAll(".page").forEach((section) => {
+      if (skippedPageIds.has(section.id)) {
+        section.hidden = true;
+        section.style.setProperty("display", "none", "important");
+      }
+    });
+    document.querySelectorAll(".dot").forEach((dot) => {
+      if (skippedPageIds.has(dot.hash.slice(1))) {
+        dot.hidden = true;
+        dot.style.setProperty("display", "none", "important");
+      }
+    });
+    const scrollCue = document.querySelector(".scroll-cue");
+    scrollCue.href = "#dress-code";
+  }
+
+  document
+    .querySelectorAll(".skip-link, .dot, .scroll-cue")
+    .forEach((link) => {
+      link.href = `${window.location.pathname}${window.location.search}${link.hash}`;
+    });
 
   const fillList = (id, names) => {
     const fragment = document.createDocumentFragment();
@@ -142,16 +170,16 @@
   updateCountdown();
   window.setInterval(updateCountdown, 1000);
 
-  const dots = [...document.querySelectorAll(".dot")];
-  const sections = [...document.querySelectorAll(".page")];
+  const dots = [...document.querySelectorAll(".dot:not([hidden])")];
+  const sections = [...document.querySelectorAll(".page:not([hidden])")];
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const page = Number(entry.target.dataset.page);
-        dots.forEach((dot, index) => {
-          dot.classList.toggle("active", index === page);
-          if (index === page) dot.setAttribute("aria-current", "page");
+        dots.forEach((dot) => {
+          const active = dot.hash === `#${entry.target.id}`;
+          dot.classList.toggle("active", active);
+          if (active) dot.setAttribute("aria-current", "page");
           else dot.removeAttribute("aria-current");
         });
         entry.target

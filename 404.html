@@ -7,12 +7,27 @@
   </head>
   <body>
     <script>
-      if (/\/\d+\/?$/.test(window.location.pathname)) {
-        fetch("./")
+      const routeMatch = window.location.pathname.match(
+        /\/(?:v[12]\/\d+|\d+)\/?$/i,
+      );
+
+      if (routeMatch) {
+        const segments = window.location.pathname.split("/").filter(Boolean);
+        const versionIndex = segments.findIndex((segment) => /^v[12]$/i.test(segment));
+        const rootSegments = versionIndex >= 0
+          ? segments.slice(0, versionIndex)
+          : segments.slice(0, -1);
+        const siteRoot = `/${rootSegments.length ? `${rootSegments.join("/")}/` : ""}`;
+
+        fetch(siteRoot)
           .then((response) => response.text())
           .then((html) => {
+            const routedHtml = html.replace(
+              "<head>",
+              `<head><base href="${siteRoot}">`,
+            );
             document.open();
-            document.write(html);
+            document.write(routedHtml);
             document.close();
           });
       } else {
